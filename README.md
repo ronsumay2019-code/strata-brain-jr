@@ -89,7 +89,7 @@ No facts have been provided, so **every family question is HOLD.** Nothing is in
 
 ## Gate rule
 
-1. Normalize the query only for case, spaces, `?` and `.`. Nothing else: no spelling fixes, no synonyms, no fuzzy matching.
+1. Normalize the query only for case, spaces, `?` and `.` (dot ignored except a dot directly before a digit is kept: `/\.(?!\d)/g`). Nothing else: no spelling fixes, no synonyms, no fuzzy matching.
 2. Exact match against the allowed query list of the open book.
 3. Match = **PASS**. Return the locked answer word for word, with no additions.
 4. No match = **HOLD**: `Outside read-only library. No output.`
