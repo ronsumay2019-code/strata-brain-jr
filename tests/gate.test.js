@@ -84,6 +84,12 @@ test('normalization is only case, spaces, "?" and "."', () => {
   assert.equal(g.ask('What is one plus one?').verdict, 'HOLD'); // no synonyms
   assert.equal(g.ask('What is a circel?').verdict, 'HOLD');   // no fuzzy matching
   assert.equal(normalize('A b?C.'), 'abc');
+  assert.equal(normalize('.5'), '.5'); // decimal point kept
+  assert.equal(normalize('1.'), '1');
+  assert.equal(normalize('cir.cle'), 'circle');
+  assert.equal(g.ask('What is .5 + 5?').verdict, 'HOLD');
+  assert.equal(g.ask('What is 1. + 1?').verdict, 'PASS');
+  assert.equal(g.ask('What is a cir.cle?').verdict, 'PASS');
 });
 
 test('Tool Blocker refuses every tool request', () => {
