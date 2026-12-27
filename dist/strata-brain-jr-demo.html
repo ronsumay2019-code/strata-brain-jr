@@ -256,12 +256,13 @@
   var REQUIRED_SHAPES = 6;
 
   /* ---------------- Gate: normalization ----------------
-   * Only four things are normalized: letter case, spaces, "?" and ".".
+   * Only four things are normalized: letter case, spaces, "?" and "." except a "." directly before a digit. A decimal point is kept, so ".5" never becomes "5".
    * Nothing else (no spelling fixes, no synonyms, no fuzzy matching). */
   function normalize(text) {
     return String(text == null ? '' : text)
       .toLowerCase()
-      .replace(/[?.]/g, '')
+      .replace(/\?/g, '')
+      .replace(/\.(?!\d)/g, '')
       .replace(/\s+/g, '');
   }
 
