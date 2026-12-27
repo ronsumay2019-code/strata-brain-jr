@@ -76,7 +76,7 @@ test('drift is refused: 11 additions or a filled Library B will not load', () =>
   assert.throws(() => createGate({ student, family: filled }), /DRIFT/);
 });
 
-test('normalization is only case, spaces, "?" and "."', () => {
+test('normalization is only case, spaces, "?" and "." (a dot directly before a digit is kept)', () => {
   const g = newGate();
   assert.equal(g.ask('  WHAT   is 1+1 .').verdict, 'PASS');
   assert.equal(g.ask('what is 1 + 1!').verdict, 'HOLD');      // "!" is not normalized

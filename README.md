@@ -17,7 +17,7 @@ Strata Brain Jr is a **closed library with locked output, and the gate decides.*
 
 **Inside the library = PASS. Outside = HOLD. No invention.**
 
-- **Env 2:** agents think only and read only. No build.
+- **Env 2:** agents think only and read only. No build. This is design intent, not enforced in this repo.
 - **Gate** (`gate/gate.js`): plain code outside any model, exact-match check.
 - **Tool Blocker** (`gate/gate.js`): plain code outside any model. It blocks any tool call, build or write attempt.
 - Tool calling is never required. The read-only libraries are the only thing an agent sees.
@@ -29,22 +29,29 @@ Strata Brain Jr is a **closed library with locked output, and the gate decides.*
 
 ```
 strata-brain-jr/
+  .github/workflows/
+    test.yml         Runs npm test and npm run spec on push and pull request
   libraries/
     student.json     Library A: Student / Teacher guided (10 additions + 6 shapes)
     family.json      Library B: Parent guided (EMPTY)
   gate/
     gate.js          Gate + Tool Blocker
   ui/
-    index.html       3 views: Student / Teacher / Proof (DEMO — NOT LIVE, local only)
+    index.html       3 views: Student / Teacher / Proof (DEMO — NOT LIVE)
   dist/
+    index.html       Redirects to strata-brain-jr-demo.html
     strata-brain-jr-demo.html   Same UI packed into one file (npm run build:demo)
   tests/
     gate.test.js     All 9 spec tests + guard tests
     spec-cases.js    The 9 spec tests, word for word
+    v1-export-45.txt Saved text export, 45 results. Not run by any test
   scripts/
     run-spec.js      Prints every spec test with its full gate output
   proof/
-    spec-run.log     Output of the last spec run
+    spec-run.log     Spec run output from 2026-12-14
+    2026-12-27-decimal-normalization.md   Decimal fix proof, with the latest recorded test and spec counts
+  netlify.toml       Publishes dist/
+  package.json       npm scripts: test, spec, build:demo
   README.md
   LICENSE
 ```
@@ -77,7 +84,7 @@ Shapes only, 6 only:
 | Star | Star — 5 points |
 | Heart | Heart — shape of love |
 
-Each item lists its allowed queries explicitly (for example `What is 1 + 1?` and `1 + 1`). Nothing else matches.
+Each item lists its allowed queries explicitly (for example `What is 1 + 1?` and `1 + 1`). The query is normalized only for case, spaces, `?` and `.` (dot ignored except a dot directly before a digit is kept: `/\.(?!\d)/g`), then must match exactly. So `cir.cle` and `1. + 1` also match after normalization. `.5 + 5` is HOLD.
 
 ## Library B: Family Book (Parent guided)
 
@@ -108,7 +115,7 @@ On load, the Gate refuses to start if Library A is not exactly 10 additions + 6 
 | HOLD (Student Book) | red signal, calm face | `Hmm, that's outside my Student Book. Ask your teacher.` |
 | HOLD (Family Book) | red signal, calm face | `Hmm, that's outside our Family Book. Ask Mommy / Daddy.` |
 
-Idle is grass green with a slow bob. Thinking is yellow. The screen has 3 parts only: the orb on top, the book in the middle (Student Book / Family Book), and the ASK box on the bottom.
+Idle is grass green with a slow bob. Thinking is yellow. The screen has a **DEMO — NOT LIVE** bar and view tabs (Student / Teacher / Proof) at the top, then a student picker (Student 1–4), the orb with its answer box, the book (Student Book / Family Book), and the ASK box on the bottom.
 
 ## Notifications
 
@@ -140,14 +147,21 @@ Idle is grass green with a slow bob. Thinking is yellow. The screen has 3 parts 
 
 ## Run it
 
-Needs Node.js 18 or newer. No dependencies.
+Tested on Node.js 20 (CI) and 26 (local). Node.js 18 is not tested. No dependencies.
 
 ```bash
 npm test            # all 9 spec tests + guard tests
 npm run spec        # prints each spec test with its full gate output
 ```
 
-Demo screens (Student / Teacher / Proof), on your own computer only. Every screen shows **DEMO — NOT LIVE**. The Teacher view uses fake Student 1–4 data:
+Demo screens (Student / Teacher / Proof) are public:
+
+- Demo: https://strata-brain-jr.netlify.app/strata-brain-jr-demo.html
+- Kids: https://strata-brain-jr-kids.netlify.app/ui/index.html
+
+This is a demo. Every screen shows **DEMO — NOT LIVE**. The Teacher view uses fake Student 1–4 data. Library B is EMPTY.
+
+To run the same screens on your own computer:
 
 ```bash
 python3 -m http.server 8000     # from the repo root
@@ -172,8 +186,9 @@ gate.ask('Who is my cousin?', 'family'); // { verdict: 'HOLD', output: null, not
 
 ## Versions
 
-- **Version 1:** Google Developer / Gemini track. Same gate, same tests.
-- **Version 2 (this repo):** GitHub / Claude + Meta AI track. Same gate, same tests.
+- **Version 1:** Google Developer / Gemini track.
+- **Version 2 (this repo):** GitHub / Claude + Meta AI track.
+- **Same gate, same tests across versions:** saved export only, `tests/v1-export-45.txt` (9 results each for Gemini, Claude, Meta AI, ChatGPT and Qwen). Not rerun.
 
 ## License
 
